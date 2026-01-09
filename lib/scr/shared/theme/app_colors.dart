@@ -3,21 +3,24 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // اللون الأخضر الداكن المستخدم في شريط التطبيق وزر "الدخول كزائر"
-  static const Color primaryColor = Color(0xFF5CB85C); // تقريبي للأخضر الزيتوني
+  // الخلفية العامة للتطبيق
+  // Requested: #F3F3F3
+  static const Color backgroundColor = Color(0xFFF3F3F3);
 
-  // لون الخلفية العامة (الرمادي الفاتح جداً)
-  static const Color backgroundColor = Color(0xFFEEEEEE);
+  // لون شريط التطبيق العلوي
+  // Requested: #D9D9D9
+  static const Color appBarColor = Color(0xFFD9D9D9);
 
-  // لون الخلفية الأغمق قليلاً للحاويات أو البطاقات
-  static const Color lightGrey = Color(0xFFE0E0E0);
+  // لون البوردر الخاص بشريط التطبيق
+  static const Color appBarBorder = Color(0xFF707070);
 
-  // لون حقول الإدخال والبطاقات
-  static const Color white = Color(0xFFFFFFFF);
+  // لون الأزرار الأساسي
+  static const Color buttonColor = Color(0xFFD9D9D9);
 
-  // لون النصوص (الأسود)
+  // الألوان العامة للنصوص
   static const Color black = Color(0xFF000000);
-
-  // لون النصوص الثانوية
   static const Color darkGrey = Color(0xFF424242);
+
+  // لون أبيض
+  static const Color white = Color(0xFFFFFFFF);
 }

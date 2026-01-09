@@ -1,406 +1,339 @@
-// lib/src/features/auth/presentation/screens/login_screen.dart
-
-// lib/src/features/auth/presentation/screens/login_screen.dart
-
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-// يجب تعديل هذا المسار بناءً على اسم حزمتك الحقيقي (my_medicine)
-import 'package:my_medicine/scr/features/auth/presentation/viewmodels/auth_viewmodel.dart';
-import 'package:my_medicine/scr/config/routes/app_routes.dart';
-import 'package:my_medicine/scr/shared/theme/app_theme.dart'; // 💡 استيراد الثيم لاستخدام الألوان
-
-// ✅ استيراد ملف Providers
-import 'package:my_medicine/scr/features/auth/presentation/providers/auth_providers.dart';
-
-
-class LoginScreen extends ConsumerWidget {
-  const LoginScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-
-    // 💡 الحصول على Controllers من Providers
-    final _emailController = ref.watch(_emailControllerProvider);
-    final _passwordController = ref.watch(_passwordControllerProvider);
-
-    // 1. قراءة الحالة والـ ViewModel (نفترض وجود StateNotifierProvider)
-    final authState = ref.watch(authStateNotifierProvider); // ✅ لمراقبة الحالة
-    final authViewModel = ref.read(authStateNotifierProvider.notifier); // ✅ لاستدعاء الدوال
-    final theme = Theme.of(context);
-
-    // 2. استخدام ref.listen للتعامل مع الانتقال أو إظهار الأخطاء
-    ref.listen<AuthState>(authStateNotifierProvider, (previous, nextState) { // ✅ الاستماع للحالة
-      if (!context.mounted) return;
-
-      if (nextState is AuthSuccess) {
-        // رسالة ترحيب قبل الانتقال
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم تسجيل الدخول بنجاح!')),
-        );
-        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
-      } else if (nextState is AuthError) {
-        // إظهار رسالة الخطأ
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(nextState.message, textAlign: TextAlign.right), backgroundColor: theme.colorScheme.error),
-        );
-      }
-    });
-
-    final isLoading = authState is AuthLoading;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('تسجيل الدخول')),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // ... (تصميم الأيقونة ورسالة الترحيب) ...
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(30),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: theme.colorScheme.primary.withOpacity(0.1),
-                  ),
-                  child: Icon(
-                    Icons.person,
-                    size: 80,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 25),
-              const Text(
-                'Please log in or sign up for an account',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey),
-              ),
-              const SizedBox(height: 40),
-
-              // 🌟 حقل اسم المستخدم (البريد الإلكتروني) 🌟
-              Text('اسم المستخدم', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                textAlign: TextAlign.right,
-                decoration: InputDecoration(
-                  hintText: 'name@domaidawy.com',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 10.0),
-                ),
-              ),
-              const SizedBox(height: 25),
-
-              // 🌟 حقل كلمة المرور 🌟
-              Text('كلمة المرور', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                textAlign: TextAlign.right,
-                decoration: InputDecoration(
-                  hintText: '*********',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 10.0),
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // 🌟 تذكرني ونسيت كلمة المرور 🌟
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Checkbox(value: false, onChanged: (val) {}),
-                      const Text('ذكرني'),
-                    ],
-                  ),
-                  TextButton(
-                    onPressed: () {},
-                    child: const Text('نسيت كلمة المرور', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 30),
-
-              // 🌟 أزرار الدخول وإنشاء حساب 🌟
-              Row(
-                children: [
-                  // 1. زر تسجيل الدخول
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: isLoading
-                          ? null
-                          : () async {
-                        // إخفاء لوحة المفاتيح
-                        FocusScope.of(context).unfocus();
-                        // ✅ استدعاء الدالة الصحيحة في الـ ViewModel
-                        await authViewModel.login(
-                          _emailController.text,
-                          _passwordController.text,
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.primaryColor,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: isLoading
-                          ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                          : const Text('تسجيل دخول', style: TextStyle(fontSize: 16, color: Colors.white)),
-                    ),
-                  ),
-                  const SizedBox(width: 15),
-
-                  // 2. زر إنشاء حساب
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: BorderSide(color: theme.primaryColor),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: Text('انشاء حساب', style: TextStyle(fontSize: 16, color: theme.primaryColor)),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              // 🌟 زر الدخول كزائر 🌟
-              TextButton(
-                onPressed: () {},
-                child: const Text(
-                  'الدخول كزائر',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// 💡 تعريف الـ Providers للمتحكمات النصية (لا يحتاج لتعديل)
-final _emailControllerProvider = Provider.autoDispose((ref) {
-  final controller = TextEditingController(text: 'user@example.com');
-  ref.onDispose(() => controller.dispose());
-  return controller;
-});
-
-final _passwordControllerProvider = Provider.autoDispose((ref) {
-  final controller = TextEditingController(text: 'password123');
-  ref.onDispose(() => controller.dispose());
-  return controller;
-});
-
-
 
 /*
-class LoginScreen extends ConsumerWidget {
+import 'package:dawaii_app/scr/features/auth/presentation/screens/registration_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../shared/widgets/main_warpper.dart';
+
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // 💡 الحل: إنشاء المتحكمات كحالة محلية باستخدام ref.watch / ref.read
-    final _emailController = ref.watch(_emailControllerProvider);
-    final _passwordController = ref.watch(_passwordControllerProvider);
+  State<LoginScreen> createState() => _LoginScreenState();
+}
 
-    // 1. قراءة الحالة والـ ViewModel
-    final authState = ref.watch(authViewModelProvider);
-    final authViewModel = ref.read(authViewModelProvider.notifier);
-    final theme = Theme.of(context); // للوصول السهل إلى الثيم
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
 
-    // 2. استخدام ref.listen للتعامل مع الانتقال أو إظهار الأخطاء
-    ref.listen<AuthState>(authViewModelProvider, (previous, nextState) {
-      if (!context.mounted) return;
-
-      if (nextState is AuthSuccess) {
-        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
-      } else if (nextState is AuthError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(nextState.message, textAlign: TextAlign.right), backgroundColor: theme.colorScheme.error),
-        );
-      }
-    });
-
-    final isLoading = authState is AuthLoading;
-
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تسجيل الدخول')),
-      body: SingleChildScrollView( // للسماح بالتمرير في الشاشات الصغيرة
+      body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 💡 تصميم الأيقونة الدائرية (مطابقة للصورة)
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(30),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: theme.colorScheme.primary.withOpacity(0.1), // لون خفيف للخلفية الدائرية
-                  ),
-                  child: Icon(
-                    Icons.person,
-                    size: 80,
-                    color: theme.colorScheme.primary,
+          padding: const EdgeInsets.all(25.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                const SizedBox(height: 60),
+                const Icon(Icons.medical_services, size: 80, color: Color(0xFFE31E24)),
+                const SizedBox(height: 20),
+                const Text("تسجيل الدخول", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 30),
+
+                // حقل الاسم
+                _buildTextField(_nameController, "الاسم الكامل", Icons.person_outline, false),
+                const SizedBox(height: 15),
+
+                // حقل الإيميل
+                _buildTextField(_emailController, "البريد الإلكتروني", Icons.email_outlined, false),
+                const SizedBox(height: 15),
+
+                // حقل كلمة المرور
+                _buildTextField(null, "كلمة المرور", Icons.lock_outline, true),
+
+                // 1. خاصية نسيت كلمة المرور
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () {
+                      _showForgotPasswordDialog();
+                    },
+                    child: const Text("نسيت كلمة المرور؟", style: TextStyle(color: Colors.grey)),
                   ),
                 ),
-              ),
-              const SizedBox(height: 25),
-              // رسالة الترحيب
-              const Text(
-                'Please log in or sign up for an account',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey),
-              ),
-              const SizedBox(height: 40),
 
-              // 🌟 حقل اسم المستخدم (البريد الإلكتروني) 🌟
-              Text('اسم المستخدم', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                textAlign: TextAlign.right, // محاذاة النص لليمين
-                decoration: InputDecoration(
-                  hintText: 'name@domaidawy.com',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 10.0),
-                ),
-              ),
-              const SizedBox(height: 25),
+                const SizedBox(height: 20),
 
-              // 🌟 حقل كلمة المرور 🌟
-              Text('كلمة المرور', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                textAlign: TextAlign.right, // محاذاة النص لليمين
-                decoration: InputDecoration(
-                  hintText: '*********',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 10.0),
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // 🌟 تذكرني ونسيت كلمة المرور 🌟
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // تذكرني (checkbox)
-                  Row(
-                    children: [
-                      Checkbox(value: false, onChanged: (val) {}), // مؤقتاً
-                      const Text('ذكرني'),
-                    ],
+                // زر الدخول الرئيسي
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE31E24),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    onPressed: () async {
+                      if (_formKey.currentState!.validate()) {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setString('username', _nameController.text);
+                        await prefs.setString('email', _emailController.text);
+                        if (!mounted) return;
+                        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainWrapper()));
+                      }
+                    },
+                    child: const Text("دخول", style: TextStyle(color: Colors.white, fontSize: 18)),
                   ),
+                ),
 
-                  // نسيت كلمة المرور (TextButton)
-                  TextButton(
-                    onPressed: () {},
-                    child: const Text('نسيت كلمة المرور', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // 🌟 أزرار الدخول وإنشاء حساب 🌟
-              Row(
-                children: [
-                  // 1. زر تسجيل الدخول
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: isLoading
-                          ? null
-                          : () async {
-                        FocusScope.of(context).unfocus();
-                        await authViewModel.login(
-                          _emailController.text,
-                          _passwordController.text,
+                // 2. تسجيل الدخول الاجتماعي
+                const Row(
+                  children: [
+                    Expanded(child: Divider()),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: Text("أو سجل الدخول عبر"),
+                    ),
+                    Expanded(child: Divider()),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _socialButton(Icons.g_mobiledata, Colors.red, "Google", () {
+                      // منطق جوجل هنا
+                    }),
+                    const SizedBox(width: 20),
+                    _socialButton(Icons.facebook, Colors.blue.shade800, "Facebook", () {
+                      // منطق فيسبوك هنا
+                    }),
+                  ],
+                ),
+
+                // ... (بعد أزرار التواصل الاجتماعي)
+
+                const SizedBox(height: 30),
+
+// 3. رابط الانتقال لصفحة إنشاء حساب جديد
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        // الانتقال لصفحة التسجيل
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const RegisterScreen()),
                         );
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.primaryColor, // لون أساسي للتطبيق
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      child: const Text(
+                        "سجل الآن",
+                        style: TextStyle(
+                          color: Color(0xFFE31E24),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
-                      child: isLoading
-                          ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                          : const Text('تسجيل دخول', style: TextStyle(fontSize: 16, color: Colors.white)),
                     ),
-                  ),
-                  const SizedBox(width: 15),
-
-                  // 2. زر إنشاء حساب
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).pushNamed(AppRoutes.register);
-                      }, // في المستقبل نوجه لشاشة التسجيل
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: BorderSide(color: theme.primaryColor),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: Text('انشاء حساب', style: TextStyle(fontSize: 16, color: theme.primaryColor)),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              // 🌟 زر الدخول كزائر 🌟
-              TextButton(
-                onPressed: () {},
-                child: const Text(
-                  'الدخول كزائر',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                    const Text("ليس لديك حساب؟"),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 20),
-            ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // أداة بناء الحقول لتقليل تكرار الكود
+  Widget _buildTextField(TextEditingController? controller, String hint, IconData icon, bool isPass) {
+    return TextFormField(
+      controller: controller,
+      obscureText: isPass,
+      textAlign: TextAlign.right,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      validator: (value) => value!.isEmpty ? "هذا الحقل مطلوب" : null,
+    );
+  }
+
+  // أداة بناء أزرار التواصل الاجتماعي
+  Widget _socialButton(IconData icon, Color color, String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 30),
+            const SizedBox(width: 5),
+            Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // نافذة "نسيت كلمة المرور"
+  void _showForgotPasswordDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("استعادة كلمة المرور", textAlign: TextAlign.right),
+        content: const Text("أدخل بريدك الإلكتروني لإرسال رابط استعادة كلمة المرور.", textAlign: TextAlign.right),
+        actions: [
+          TextField(decoration: const InputDecoration(hintText: "البريد الإلكتروني", border: OutlineInputBorder())),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text("إرسال")),
+        ],
+      ),
+    );
+  }
+}
+
+ */
+
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../shared/widgets/main_warpper.dart';
+import 'registration_screen.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _emailOrPhoneController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _isPasswordVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedInfo(); // جلب البيانات إذا كان قد سجل من قبل
+  }
+
+  // دالة جلب البيانات للمستخدم القديم (السيناريو رقم 2 في طلبك)
+  _loadSavedInfo() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _emailOrPhoneController.text = prefs.getString('email') ?? prefs.getString('phone') ?? "";
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(25.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                const SizedBox(height: 50),
+                const Icon(Icons.medical_services, size: 80, color: Color(0xFFE31E24)),
+                const SizedBox(height: 20),
+                const Text("تسجيل الدخول", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 40),
+
+                // حقل الإيميل أو الهاتف
+                TextFormField(
+                  controller: _emailOrPhoneController,
+                  textAlign: TextAlign.right,
+                  decoration: InputDecoration(
+                    hintText: "البريد الإلكتروني أو رقم الهاتف",
+                    prefixIcon: const Icon(Icons.person_outline, color: Color(0xFFE31E24)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                    fillColor: Colors.grey.shade50,
+                  ),
+                  validator: (value) => value!.isEmpty ? "هذا الحقل مطلوب" : null,
+                ),
+
+                const SizedBox(height: 20),
+
+                // حقل كلمة المرور مع زر الإظهار (العين)
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: !_isPasswordVisible,
+                  textAlign: TextAlign.right,
+                  decoration: InputDecoration(
+                    hintText: "كلمة المرور",
+                    prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFE31E24)),
+                    suffixIcon: IconButton(
+                      icon: Icon(_isPasswordVisible ? Icons.visibility : Icons.visibility_off),
+                      onPressed: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
+                    ),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                    fillColor: Colors.grey.shade50,
+                  ),
+                  validator: (value) => value!.isEmpty ? "كلمة المرور مطلوبة" : null,
+                ),
+
+                const SizedBox(height: 30),
+
+                // زر الدخول
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE31E24)),
+                    onPressed: () async {
+                      if (_formKey.currentState!.validate()) {
+                        final prefs = await SharedPreferences.getInstance();
+                        // فحص هل البيانات المدخلة موجودة مسبقاً (محاكاة قاعدة البيانات)
+                        String? savedEmail = prefs.getString('email');
+
+                        if (savedEmail == _emailOrPhoneController.text) {
+                          // إذا كان مسجلاً سابقاً -> يدخل للتطبيق
+                          await prefs.setString('isLoggedIn', 'true');
+                          if (!mounted) return;
+                          Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainWrapper()));
+                        } else {
+                          // إذا كان جديداً (السيناريو رقم 1 في طلبك) -> تظهر رسالة "ليس لديك حساب"
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("ليس لديك حساب مسجل بهذا البريد")),
+                          );
+                        }
+                      }
+                    },
+                    child: const Text("دخول", style: TextStyle(color: Colors.white, fontSize: 18)),
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                // زر إنشاء حساب (الذي يضغط عليه المستخدم الجديد بعد فشل الدخول)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen()));
+                      },
+                      child: const Text("إنشاء حساب جديد", style: TextStyle(color: Color(0xFFE31E24), fontWeight: FontWeight.bold)),
+                    ),
+                    const Text("ليس لديك حساب؟"),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-
-// 💡 تعريف الـ Providers للمتحكمات النصية (لا يحتاج لتعديل)
-final _emailControllerProvider = Provider.autoDispose((ref) {
-  final controller = TextEditingController(text: 'user@example.com');
-  ref.onDispose(() => controller.dispose());
-  return controller;
-});
-
-final _passwordControllerProvider = Provider.autoDispose((ref) {
-  final controller = TextEditingController(text: 'password123');
-  ref.onDispose(() => controller.dispose());
-  return controller;
-});
-
-*/
-
-
-

@@ -1,4 +1,4 @@
-name: my_medicine
+name: dawaii_app
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -41,6 +41,7 @@ dependencies:
   dio: ^5.9.0
   provider: ^6.1.5+1
   easy_localization: ^3.0.8
+  shared_preferences: ^2.5.4
   get_storage: ^2.1.1
   google_fonts: ^6.3.2
   font_awesome_flutter: ^10.12.0
@@ -49,6 +50,11 @@ dependencies:
   intl: ^0.20.2
   equatable: ^2.0.7
   dartz: ^0.10.1
+  mockito: ^5.6.1
+  build_runner: ^2.10.4
+  carousel_slider: ^5.1.1
+  uuid: ^4.5.2
+  rename: ^3.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -65,7 +71,20 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
+  assets:
+    - assets\images\logo.png
+    - assets\images\1.png
+    - assets\images\2.png
+    - assets\images\3.png
+    - assets\images\4.png
+    - assets\images\5.png
+    - assets\images\6.png
+    - assets\images\7.png
+    - assets\images\8.png
+    - assets\images\9.png
+    - assets\images\shoping.png
+    - assets\images\11.png
+    - assets\images\colok.png
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

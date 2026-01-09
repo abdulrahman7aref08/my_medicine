@@ -1,55 +1,99 @@
 // lib/src/config/theme/app_theme.dart
 
+// مسار افتراضي: lib/src/core/config/app_theme.dart
+
+/*
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
 
-final ThemeData appTheme = ThemeData(
-  // تعيين اللون الأساسي
-  primaryColor: AppColors.primaryColor,
+// ----------------------------------------------------
+// 1. تعريف الألوان
+// ----------------------------------------------------
+const Color primaryColor = Color(0xFFD9D9D9); // لون الأزرار والخلفيات الرمادية
+const Color screenBackgroundColor = Color(0xFFF3F3F3); // لون الخلفية الرئيسية (Scaffold)
+const Color deleteErrorColor = Colors.red;
+const Color cardColor = Colors.white;
+const Color buttonTextColor = Colors.black;
 
-  // تعيين لون خلفية الشاشة
-  scaffoldBackgroundColor: AppColors.backgroundColor,
+final BorderRadius buttonBorderRadius = BorderRadius.circular(8.0);
 
-  // إعداد ثيم شريط التطبيق العلوي
+// ----------------------------------------------------
+// 2. تجميع الـ ThemeData
+// ----------------------------------------------------
+final ThemeData lightTheme = ThemeData(
+  // 1. الألوان العامة والخطوط
+  scaffoldBackgroundColor: screenBackgroundColor,
+  primaryColor: primaryColor,
+  colorScheme: ColorScheme.light(
+    primary: primaryColor,
+    secondary: primaryColor,
+    background: screenBackgroundColor,
+    error: deleteErrorColor,
+    onPrimary: buttonTextColor,
+  ),
+  fontFamily: 'Roboto',
+
+  // 2. Theme الـ AppBar
   appBarTheme: const AppBarTheme(
-    color: AppColors.primaryColor,
-    elevation: 0, // إزالة الظل من الشريط العلوي
-    titleTextStyle: TextStyle(color: AppColors.white, fontSize: 20),
-    iconTheme: IconThemeData(color: AppColors.white),
+    backgroundColor: primaryColor,
+    elevation: 0,
+    iconTheme: IconThemeData(color: Colors.black, size: 24),
+    actionsIconTheme: IconThemeData(color: Colors.black, size: 24),
+    titleTextStyle: TextStyle(color: Colors.black, fontSize: 20, fontWeight: FontWeight.bold),
   ),
 
-  // إعداد ثيم الأزرار المرتفعة (مثل زر "تسجيل الدخول")
+  // 3. Theme الـ Buttons
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
-      backgroundColor: AppColors.primaryColor, // لون خلفية الزر
-      foregroundColor: AppColors.white, // لون نص الزر
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8.0), // زوايا الزر
-      ),
-      minimumSize: const Size(double.infinity, 50), // حجم الزر كاملاً
+      backgroundColor: primaryColor,
+      foregroundColor: buttonTextColor,
+      shape: RoundedRectangleBorder(borderRadius: buttonBorderRadius),
+      elevation: 0,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
     ),
   ),
 
-  // إعداد ثيم حقول الإدخال (Input Fields)
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: AppColors.white, // لون الخلفية داخل حقل الإدخال
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8.0),
-      borderSide: BorderSide.none, // لجعل الحدود غير مرئية كما في الصورة
+  // 4. Theme الـ Cards
+  cardTheme: CardThemeData(
+    color: cardColor,
+    elevation: 2,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12.0),
     ),
-    focusedBorder: OutlineInputBorder( // عند التركيز على الحقل
-      borderRadius: BorderRadius.circular(8.0),
-      borderSide: const BorderSide(color: AppColors.primaryColor, width: 2),
-    ),
-    contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
+    margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
   ),
 
-  // إعداد ثيم النصوص الافتراضي
-  textTheme: const TextTheme(
-    bodyLarge: TextStyle(color: AppColors.black),
-    bodyMedium: TextStyle(color: AppColors.darkGrey),
+  // 5. Theme شريط التنقل السفلي
+  bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    backgroundColor: primaryColor,
+    selectedItemColor: Colors.black,
+    unselectedItemColor: Colors.black,
+    elevation: 0,
   ),
-
-  useMaterial3: false, // إذا كنت تستهدف Material 2 للحصول على الشكل الأقرب
 );
+
+ */
+
+
+import 'package:flutter/material.dart';
+
+class AppTheme {
+  static ThemeData get lightTheme {
+    return ThemeData(
+      primaryColor: const Color(0xFFE31E24),
+      scaffoldBackgroundColor: Colors.white,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFFE31E24),
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        selectedItemColor: Color(0xFFE31E24),
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+      ),
+    );
+  }
+}
+
