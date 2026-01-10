@@ -1,10 +1,8 @@
-
-
 import 'package:flutter/material.dart';
 import 'dart:async';
+import '../../../shared/widgets/category_section.dart';
 import 'cart_screen.dart';
 import 'medication_list_screen.dart';
-import '../../../../shared/widgets/category_section.dart';
 
 class HomeScreen extends StatefulWidget {
  const HomeScreen({super.key});
@@ -21,7 +19,6 @@ class _HomeScreenState extends State<HomeScreen> {
  @override
  void initState() {
   super.initState();
-  // التمرير التلقائي للسلايدر
   _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
    if (_currentPage < 4) {
     _currentPage++;
@@ -49,7 +46,6 @@ class _HomeScreenState extends State<HomeScreen> {
  Widget build(BuildContext context) {
   return Scaffold(
    backgroundColor: const Color(0xFFF8F9FA),
-   // ملاحظة: الـ AppBar هنا مصمم ليكون متوافقاً مع الـ MainWrapper
    appBar: PreferredSize(
     preferredSize: const Size.fromHeight(100),
     child: Container(
@@ -60,16 +56,9 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
        Row(
         children: [
-         // 1. زر فتح القائمة الجانبية (Drawer) - تمت إضافته هنا
-         IconButton(
-          icon: const Icon(Icons.menu, color: Colors.white, size: 28),
-          onPressed: () {
-           // هذا الأمر يفتح الـ Drawer المعرف في الـ MainWrapper
-           Scaffold.of(context).openDrawer();
-          },
-         ),
+         // --- تم حذف زر القائمة (IconButton) من هنا بناءً على طلبك ---
 
-         // 2. أيقونة السلة
+         // 1. أيقونة السلة
          GestureDetector(
           onTap: () {
            Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()));
@@ -80,9 +69,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
          ),
 
-         const SizedBox(width: 10),
+         const SizedBox(width: 15), // زيادة المسافة قليلاً بعد حذف الأيقونة
 
-         // 3. حقل البحث
+         // 2. حقل البحث
          Expanded(
           child: Container(
            height: 40,
@@ -105,11 +94,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
          const SizedBox(width: 10),
 
-         // 4. الشعار
+         // 3. الشعار
          Image.asset(
           'assets/images/logo.png',
-          height: 30,
-          width: 30,
+          height: 35,
+          width: 35,
           errorBuilder: (context, error, stackTrace) =>
           const Icon(Icons.adjust, color: Colors.white, size: 30),
          ),
@@ -124,8 +113,6 @@ class _HomeScreenState extends State<HomeScreen> {
     child: Column(
      children: [
       const SizedBox(height: 20),
-
-      // الأقسام الأفقية
       SingleChildScrollView(
        scrollDirection: Axis.horizontal,
        reverse: true,
@@ -138,10 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
        ),
       ),
-
       const SizedBox(height: 20),
-
-      // السلايدر التلقائي
       SizedBox(
        height: 160,
        child: PageView(
@@ -154,28 +138,23 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
        ),
       ),
-
       const SizedBox(height: 20),
-
-      // الأقسام الرئيسية (Category Sections)
       const CategorySection(
        title: "الأم والطفل",
        subItem1Title: "العناية بالأم",
        subItem1Image: 'assets/mother_care.png',
        subItem2Title: "أغذية الطفل وأدواته",
        subItem2Image: 'assets/baby_food.png',
-       apiQuery: "baby",
+       apiQuery: "baby", subItem1Icon: Icons.ice_skating, subItem2Icon:Icons.ice_skating,
       ),
-
       const CategorySection(
        title: "الأدوية الشائعة",
        subItem1Title: "مسكنات الألم",
        subItem1Image: 'assets/care.png',
        subItem2Title: "المضادات الحيوية",
        subItem2Image: 'assets/care.png',
-       apiQuery: "medicine",
+       apiQuery: "medicine", subItem1Icon: Icons.ice_skating, subItem2Icon: Icons.ice_skating,
       ),
-
       const SizedBox(height: 30),
      ],
     ),
@@ -208,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
          )
         ],
        ),
-       child: const Icon(Icons.health_and_safety_outlined, color: Color(0xFFE31E24), size: 30), // استبدلته بأيقونة ثابتة لتجنب الأخطاء
+       child: const Icon(Icons.health_and_safety_outlined, color: Color(0xFFE31E24), size: 30),
       ),
       const SizedBox(height: 8),
       Text(

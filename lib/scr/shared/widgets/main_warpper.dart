@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../features/auth/presentation/screens/home_screen.dart';
-import '../../features/auth/presentation/screens/order_screen.dart';
-import '../../features/auth/presentation/screens/profile_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart'; // أضفنا هذا الاستيراد
+import '../../features/presentation/screens/home_screen.dart';
+import '../../features/presentation/screens/order_screen.dart';
+import '../../features/presentation/screens/profile_screen.dart';
 import 'app_drawer.dart';
 
 class MainWrapper extends StatefulWidget {
@@ -10,19 +11,44 @@ class MainWrapper extends StatefulWidget {
   State<MainWrapper> createState() => _MainWrapperState();
 }
 
-class _MainWrapperState extends State<MainWrapper> {
+// 1. أضفنا WidgetsBindingObserver لمراقبة حالة التطبيق
+class _MainWrapperState extends State<MainWrapper> with WidgetsBindingObserver {
   int _currentIndex = 2;
-
-  // مفتاح التحكم في الملاحة الداخلية
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
-  // دالة لتغيير الصفحات من داخل أي مكان في التطبيق
+  @override
+  void initState() {
+    super.initState();
+    // 2. تسجيل المراقب عند تشغيل الشاشة
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    // 3. إزالة المراقب عند إغلاق الشاشة
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // 4. هذه الدالة هي المحرك الأساسي: يتم استدعاؤها فور خروج المستخدم من التطبيق
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      _saveExitTime();
+    }
+  }
+
+  // دالة حفظ وقت الخروج بالملي ثانية
+  Future<void> _saveExitTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('last_exit_time', DateTime.now().millisecondsSinceEpoch);
+  }
+
   void _onTap(int index) {
     setState(() {
       _currentIndex = index;
     });
 
-    // عند الضغط على الأزرار الأساسية، نعود لجذر التنقل الداخلي
     switch (index) {
       case 1: _navigatorKey.currentState?.pushReplacementNamed('/reminders'); break;
       case 2: _navigatorKey.currentState?.pushReplacementNamed('/'); break;
@@ -34,21 +60,18 @@ class _MainWrapperState extends State<MainWrapper> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       drawer: const AppDrawer(),
-
-      // هنا السر: Navigator داخلي يجعل الشريط السفلي ثابتاً
       body: Navigator(
         key: _navigatorKey,
         onGenerateRoute: (RouteSettings settings) {
           Widget page;
           switch (settings.name) {
             case '/': page = const HomeScreen(); break;
-            case '/reminders': page = const Center(child: Text("صفحة التذكيرات")); break;
+            case '/reminders': page = const Center(child: Text(" التذكيرات قيد التطوير")); break;
             default: page = const HomeScreen();
           }
           return MaterialPageRoute(builder: (_) => page);
         },
       ),
-
       floatingActionButton: FloatingActionButton(
         elevation: 4,
         backgroundColor: const Color(0xFFE31E24),
@@ -56,7 +79,6 @@ class _MainWrapperState extends State<MainWrapper> {
         child: const Icon(Icons.home, color: Colors.white, size: 30),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
         notchMargin: 8.0,
@@ -92,7 +114,6 @@ class _MainWrapperState extends State<MainWrapper> {
         if (isDrawer && drawerContext != null) {
           Scaffold.of(drawerContext).openDrawer();
         } else if (isFullScreen) {
-          // الحساب والطلبات تفتح فوق البرواز (كما طلبت سابقاً)
           Widget target = (index == 4) ? const ProfileScreen() : const OrdersScreen();
           Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(builder: (_) => target));
         } else {

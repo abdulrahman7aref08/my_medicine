@@ -84,7 +84,10 @@ flutter:
     - assets\images\9.png
     - assets\images\shoping.png
     - assets\images\11.png
+    - assets\images\12.png
+    - assets\images\13.png
     - assets\images\colok.png
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

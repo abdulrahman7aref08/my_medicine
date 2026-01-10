@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import '../../data/models/product.dart';
+import '../../models/product.dart';
 
 
 class CartProvider with ChangeNotifier {

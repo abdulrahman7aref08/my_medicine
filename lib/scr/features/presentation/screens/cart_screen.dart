@@ -8,10 +8,7 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // مراقبة التغييرات في السلة
     final cart = context.watch<CartProvider>();
-
-    // تحويل قيم الخريطة (Map) إلى قائمة (List) لسهولة العرض في الـ ListView
     final cartItems = cart.items.values.toList();
 
     return Scaffold(
@@ -19,7 +16,6 @@ class CartScreen extends StatelessWidget {
         title: const Text("سلة المشتريات"),
         centerTitle: true,
         elevation: 0,
-        // إضافة زر لحذف السلة بالكامل في الأعلى (اختياري)
         actions: [
           if (cart.items.isNotEmpty)
             IconButton(
@@ -32,7 +28,6 @@ class CartScreen extends StatelessWidget {
           ? _buildEmptyCart()
           : Column(
         children: [
-          // قائمة المنتجات
           Expanded(
             child: ListView.builder(
               itemCount: cart.items.length,
@@ -47,52 +42,66 @@ class CartScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(12.0),
                     child: Row(
                       children: [
-                        // 1. أزرار التحكم بالكمية
+                        // 1. التحكم بالكمية (عرض ثابت لا يسبب مشكلة)
                         Column(
                           children: [
                             IconButton(
                               onPressed: () => cart.addToCart(product),
                               icon: const Icon(Icons.add_circle_outline, color: Colors.green),
+                              constraints: const BoxConstraints(), // لتقليل المساحة الفارغة
+                              padding: EdgeInsets.zero,
                             ),
-                            Text(
-                              "${cartItem.quantity}",
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Text(
+                                "${cartItem.quantity}",
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
                             ),
                             IconButton(
                               onPressed: () => cart.removeSingleItem(product.id),
                               icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                              constraints: const BoxConstraints(),
+                              padding: EdgeInsets.zero,
                             ),
                           ],
                         ),
 
-                        const Spacer(),
+                        const SizedBox(width: 10),
 
-                        // 2. معلومات المنتج
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              product.name,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              "${(product.price * cartItem.quantity).toStringAsFixed(2)} \$",
-                              style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              "سعر الوحدة: ${product.price} \$",
-                              style: const TextStyle(color: Colors.grey, fontSize: 12),
-                            ),
-                          ],
+                        // 2. معلومات المنتج - هنا تم استخدام Expanded لجعلها متجاوبة
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                product.name,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                maxLines: 1, // حماية: لا يتجاوز سطر واحد
+                                overflow: TextOverflow.ellipsis, // وضع نقاط إذا كان طويلاً
+                                textAlign: TextAlign.right,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                "${(product.price * cartItem.quantity).toStringAsFixed(2)} \$",
+                                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 15),
+                                textAlign: TextAlign.right,
+                              ),
+                              Text(
+                                "سعر الوحدة: ${product.price} \$",
+                                style: const TextStyle(color: Colors.grey, fontSize: 11),
+                                textAlign: TextAlign.right,
+                              ),
+                            ],
+                          ),
                         ),
 
-                        const SizedBox(width: 15),
+                        const SizedBox(width: 10),
 
-                        // 3. صورة المنتج
+                        // 3. صورة المنتج (تحديد عرض ثابت يمنع التمدد العشوائي)
                         Container(
-                          width: 80,
-                          height: 80,
+                          width: 70,
+                          height: 70,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             color: Colors.grey.shade50,
@@ -100,8 +109,8 @@ class CartScreen extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(10),
                             child: product.image.startsWith('http')
-                                ? Image.network(product.image, fit: BoxFit.contain)
-                                : Image.asset(product.image, fit: BoxFit.contain),
+                                ? Image.network(product.image, fit: BoxFit.cover)
+                                : Image.asset(product.image, fit: BoxFit.cover),
                           ),
                         ),
                       ],
@@ -111,14 +120,11 @@ class CartScreen extends StatelessWidget {
               },
             ),
           ),
-
-          // 4. ملخص الفاتورة وزر الدفع
           _buildOrderSummary(context, cart),
         ],
       ),
     );
   }
-
   // ملخص السعر في الأسفل
   Widget _buildOrderSummary(BuildContext context, CartProvider cart) {
     return Container(

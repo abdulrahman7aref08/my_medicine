@@ -273,18 +273,37 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
   void _showSuccessDialog() {
     showDialog(
       context: context,
+      // barrierDismissible: false تمنع إغلاق النافذة عند الضغط خارجها لضمان ضغط الزر
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.check_circle, color: Colors.green, size: 80),
             const SizedBox(height: 20),
-            const Text("تم إرسال طلبك بنجاح!", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              "!تم إرسال طلبك بنجاح",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
-              child: const Text("العودة للرئيسية"),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFE31E24),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () {
+                  // 1. إغلاق النافذة المنبثقة (Dialog) أولاً
+                  Navigator.of(ctx).pop();
+
+                  // 2. العودة لشاشة الـ MainWrapper الأساسية وتصفير كافة الصفحات فوقها
+                  Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                },
+                child: const Text("العودة للرئيسية", style: TextStyle(color: Colors.white)),
+              ),
             )
           ],
         ),

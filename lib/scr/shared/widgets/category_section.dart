@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import '../../features/auth/presentation/screens/medication_list_screen.dart';
+import '../../features/presentation/screens/medication_list_screen.dart';
 
 class CategorySection extends StatelessWidget {
   final String title;
@@ -17,8 +17,10 @@ class CategorySection extends StatelessWidget {
     required this.subItem1Image,
     required this.subItem2Title,
     required this.subItem2Image,
-    required this.apiQuery,
+    required this.apiQuery, required IconData subItem1Icon, required IconData subItem2Icon,
   });
+
+
 
   @override
   Widget build(BuildContext context) {

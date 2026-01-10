@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../data/models/product.dart';
-
-
-
 import 'package:provider/provider.dart'; // ضروري لاستخدام context.read
+import '../../models/product.dart';
 import '../providers/cart_provider.dart'; // تأكد من صحة مسار ملف البروفايدر
 
 class ProductDetailsScreen extends StatelessWidget {

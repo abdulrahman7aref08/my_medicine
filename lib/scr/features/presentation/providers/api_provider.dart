@@ -1,7 +1,7 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../../data/models/product.dart';
+import '../../models/product.dart';
 
 class ApiProvider {
   // دالة جلب المنتجات حسب نص البحث (مثلاً: vitamin)

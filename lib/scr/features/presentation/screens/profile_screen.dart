@@ -1,55 +1,6 @@
-/*
-import 'package:flutter/material.dart';
 
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("الملف الشخصي")),
-      body: Column(
-        children: [
-          const SizedBox(height: 30),
-          // صورة المستخدم ومعلوماته الأساسية
-          const CircleAvatar(
-            radius: 50,
-            backgroundColor: Color(0xFFE31E24),
-            child: Icon(Icons.person, size: 60, color: Colors.white),
-          ),
-          const SizedBox(height: 10),
-          const Text("اسم المستخدم", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          const Text("user@example.com", style: TextStyle(color: Colors.grey)),
-          const SizedBox(height: 30),
-
-          // خيارات القائمة
-          _buildProfileItem(Icons.shopping_bag_outlined, "طلباتي", () {}),
-          _buildProfileItem(Icons.location_on_outlined, "عناوين التوصيل", () {}),
-          _buildProfileItem(Icons.payment_outlined, "البطاقات البنكية", () {}),
-          _buildProfileItem(Icons.settings_outlined, "الإعدادات", () {}),
-          const Divider(),
-          _buildProfileItem(Icons.logout, "تسجيل الخروج", () {
-            // كود العودة لشاشة تسجيل الدخول
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          }, color: Colors.red),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfileItem(IconData icon, String title, VoidCallback onTap, {Color color = Colors.black}) {
-    return ListTile(
-      onTap: onTap,
-      leading: Icon(Icons.arrow_back_ios, size: 16, color: Colors.grey),
-      title: Text(title, style: TextStyle(color: color), textAlign: TextAlign.right),
-      trailing: Icon(icon, color: color),
-    );
-  }
-}
-
- */
-
-import 'package:dawaii_app/scr/features/auth/presentation/screens/payment_methods_screen.dart';
+import 'package:dawaii_app/scr/features/presentation/screens/payment_methods_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'address_screen.dart';
