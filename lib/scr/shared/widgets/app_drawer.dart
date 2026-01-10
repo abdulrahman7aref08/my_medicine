@@ -17,14 +17,12 @@ class _AppDrawerState extends State<AppDrawer> {
   @override
   void initState() {
     super.initState();
-    _loadUserData(); // استرجاع البيانات عند تشغيل القائمة
+    _loadUserData();
   }
 
-  // دالة جلب البيانات من التخزين المحلي
   Future<void> _loadUserData() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      // تأكد أن المفاتيح 'username' و 'email' تطابق ما قمت بحفظه عند تسجيل الدخول
       name = prefs.getString('username') ?? "مستخدم غير معروف";
       email = prefs.getString('email') ?? "user@example.com";
     });
@@ -36,13 +34,9 @@ class _AppDrawerState extends State<AppDrawer> {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          // رأس القائمة الجانبية (Header) مع البيانات المسترجعة
           UserAccountsDrawerHeader(
             decoration: const BoxDecoration(color: Color(0xFFE31E24)),
-            accountName: Text(
-              name,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+            accountName: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
             accountEmail: Text(email),
             currentAccountPicture: const CircleAvatar(
               backgroundColor: Colors.white,
@@ -50,37 +44,36 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
           ),
 
-          // قسم الأقسام
+          // --- تعديل قسم الأقسام ليبقى داخل البرواز ---
           ListTile(
             leading: const Icon(Icons.grid_view, color: Color(0xFFE31E24)),
             title: const Text('الأقسام'),
             onTap: () {
-              Navigator.pop(context); // إغلاق الـ Drawer أولاً
-              Navigator.push(
-                context,
+              // 1. إغلاق القائمة الجانبية
+              Navigator.pop(context);
+
+              // 2. الفتح داخل الـ MainWrapper (الشريط السفلي سيبقى ظاهراً)
+              // نستخدم Navigator.of(context) العادي لأنه سيستهدف الـ Navigator الداخلي
+              Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const CategoriesScreen()),
               );
             },
           ),
 
-          const Divider(), // فاصل جمالي
+          const Divider(),
 
-          // قسم تسجيل الخروج
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.grey),
             title: const Text('تسجيل الخروج'),
             onTap: () async {
               final prefs = await SharedPreferences.getInstance();
-              // حذف البيانات المخزنة
               await prefs.remove('username');
               await prefs.remove('email');
-              // أو استخدام prefs.clear() لمسح كل شيء
 
               if (!context.mounted) return;
 
-              // العودة لصفحة تسجيل الدخول وحذف كل الصفحات السابقة من الذاكرة
-              Navigator.pushAndRemoveUntil(
-                context,
+              // عند تسجيل الخروج، نستخدم rootNavigator: true لكسر البرواز والعودة للـ Login
+              Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
                     (route) => false,
               );
