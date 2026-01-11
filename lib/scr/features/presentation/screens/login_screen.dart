@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../shared/widgets/main_warpper.dart';
+import 'forgot_password_screen.dart';
 import 'registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -82,6 +83,32 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   validator: (value) => value!.isEmpty ? "كلمة المرور مطلوبة" : null,
                 ),
+
+                // ... حقل كلمة المرور TextFormField ينتهي هنا
+
+                const SizedBox(height: 10), // مسافة بسيطة
+
+// زر نسيت كلمة المرور
+                Align(
+                  alignment: Alignment.centerLeft, // ليكون على يسار الشاشة (جهة اليمين إذا كان التطبيق بالعربية بالكامل)
+                  child: TextButton(
+                    onPressed: () {
+                      // الانتقال لشاشة نسيت كلمة المرور
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                      );
+                    },
+                    child: const Text(
+                      "نسيت كلمة المرور؟",
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20), // مسافة قبل زر الدخول
+
+// زر الدخول المبرمج مسبقاً يكمل هنا ...
 
                 const SizedBox(height: 30),
 
